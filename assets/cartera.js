@@ -435,7 +435,87 @@
 
   function valor(mando) { return mando ? mando.value : ''; }
 
+// Motor compartit amb la web de compra i lloguer. El text es processa al dispositiu.
+function searchHouse(){
+ const norm=x=>String(x??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'–-]/g,' ').replace(/\s+/g,' ').trim()
+ const terms={piso:'pis pisos piso pisos apartamento apartament flat apartment flats apartments duplex',casa:'casa cases casas house houses villa villas xalet chalet torre adosada adossada townhouse',atico:'atic atico penthouse atics aticos',local:'local locals locales commercial premises shop restaurant restaurante',terreno:'terreno terreny parcel·la parcel parcela land plot solar',garaje:'garatge garaje garage garages aparcament',bajo:'baix baixos bajo bajos',edificio:'edifici edificio building',trastero:'trastero traster storage'}
+ const features={terrassa:'terrassa terraza terrace terraces',ascensor:'ascensor elevator lift',parquing:'parquing parking garatge garaje garage',piscina:'piscina pool',jardi:'jardi jardin garden',pati:'pati patio courtyard',traster:'traster trastero storage',exterior:'exterior',moblat:'moblat amueblado furnished',calefaccio:'calefaccio calefaccion heating',aire:'aire ac', 'primera linia':'primera linia|primera linea|beachfront|seafront|front line', 'segona linia':'segona linia|segunda linea', 'cuina equipada':'cuina equipada|cocina equipada|equipped kitchen'}
+ const has=(q,k)=>(' '+q+' ').includes(' '+k+' ')
+ const words=s=>s.split(s.includes('|')?'|':' ')
+ // Classificador k-NN de trigrames per recuperar variants i errors tipogràfics.
+ const grams=x=>{let s=' '+x+' ';return new Set(Array.from({length:s.length-2},(_,i)=>s.slice(i,i+3)))}
+ const training=Object.entries(terms).flatMap(([k,v])=>words(v).filter(t=>t.length>=5).map(t=>[k,grams(t)]))
+ function infer(q){
+  const found=Object.keys(terms).filter(t=>words(terms[t]).some(w=>has(q,w)))
+  if(found.length)return found
+  let best=.66,category=''
+  for(const w of q.split(' '))if(w.length>5)for(const [k,g] of training){
+    const t=grams(w),score=2*[...t].filter(v=>g.has(v)).length/(t.size+g.size)
+    if(score>best){best=score;category=k}
+  }
+  return category?[category]:[]
+ }
+ const municipalities='Alella|Arenys de Mar|Arenys de Munt|Argentona|Cabrera de Mar|Cabrils|Caldes d’Estrac|Calella|Canet de Mar|Dosrius|El Masnou|Malgrat de Mar|Mataró|Montgat|Òrrius|Palafolls|Pineda de Mar|Premià de Dalt|Premià de Mar|Sant Andreu de Llavaneres|Sant Cebrià de Vallalta|Sant Iscle de Vallalta|Sant Pol de Mar|Sant Vicenç de Montalt|Santa Susanna|Teià|Tiana|Tordera|Vilassar de Dalt|Vilassar de Mar|Barcelona|Badalona|Girona'.split('|')
+ function parse(raw,list){
+  const q=norm(raw).replace(/(\d)[., ](?=\d{3}\b)/g,'$1').replace(/(\d)[., ](?=\d{3}\b)/g,'$1').replace(/[;!?€,:]/g,' ').replace(/\s+/g,' ').trim()
+  const types=infer(q)
+  if(types.length>1||/\b(amb|con|with) (un )?(garatge|garage|garaje|traster|trastero)\b/.test(q))for(const k of ['garaje','trastero']){let i=types.indexOf(k);if(i>=0)types.splice(i,1)}
+  const towns=[...new Set([...municipalities,...list.map(i=>i.poblacio)].map(norm).filter(Boolean))].filter(t=>has(q,t))
+  for(let [key,t] of Object.entries({canet:'canet de mar',caldetes:'caldes d estrac',llavaneres:'sant andreu de llavaneres','sant pol':'sant pol de mar',arenys:'arenys de mar'}))if(has(q,key)&&!towns.some(v=>v.includes(key)))towns.push(t)
+  const ref=q.match(/\b(?:ref\.?|referencia|reference)\s*([a-z0-9]+)/)?.[1]||(/^\d{3,6}$/.test(q)&&list.some(i=>norm(i.ref)===q)?q:'')
+  const prices=[...q.replace(/\b\d+\s*(?:m2|m²|metres|metros|sqm|sq ft|hab\w*|dorm\w*|bed\w*)/g,'').matchAll(/\b(\d{1,4}(?:\.\d+)?)\s*(k|mil\b|million|milions?|millones?)\b|\b(\d{3,9})\b/g)].map(m=>m[3]?+m[3]:Math.round(+m[1]*(['mil','k'].includes(m[2])?1000:1e6)))
+  const minOnly=/\b(des de|a partir|desde|from|mes de|mas de|over|at least)\b/.test(q)&&prices.length===1&&!/\b(fins|hasta|under|maxim|maximo|up to)\b/.test(q)
+  const min=ref?0:minOnly||prices.length>1?Math.min(...prices):0,max=ref||minOnly||!prices.length?0:Math.max(...prices)
+  const hab=+(q.match(/(\d{1,2})\s*\+?\s*(?:hab|dor|bed|br|rooms?|quarts)/)?.[1]||0)
+  const m2=+(q.match(/(\d+)\s*(?:m²|m2|metres|metros|sqm|sq ft)/)?.[1]||0)
+  const banys=+(q.match(/(\d+)\s*(?:bany|bano|bath)/)?.[1]||0)
+  const extras=Object.keys(features).filter(k=>words(features[k]).some(w=>has(q,w)&&!['sense ','sin ','without ','no '].some(n=>has(q,n+w)))).filter(k=>!(types.includes('garaje')&&k==='parquing'||types.includes('trastero')&&k==='traster'))
+  const area=has(q,'maresme')
+  const op=/\b(lloguer|alquiler|llogar|alquilar|rent|rental)\b/.test(q)?'alquiler':/\b(venda|venta|buy|comprar|sale)\b/.test(q)?'venta':''
+  const labels=[ref?'Ref. '+ref:'',op,types.join(' / '),towns.join(' / '),area?'Maresme':'',min?'≥ '+min+' €':'',max?'≤ '+max+' €':'',hab?hab+'+ hab.':'',banys?banys+'+ WC':'',m2?m2+'+ m²':'',...extras].filter(Boolean)
+  const match=i=>{
+   const e=(i.extras||[]).map(norm)
+   return (!ref||norm(i.ref)===ref)&&(!op||i.operacion===op)&&(!types.length||types.includes(i.tipo))&&(!towns.length||towns.includes(norm(i.poblacio)))&&(!area||municipalities.slice(0,30).map(norm).includes(norm(i.poblacio)))&&(!hab||+i.hab>=hab)&&(!banys||+i.banys>=banys)&&(!m2||+i.m2>=m2)&&(!min||+i.precio>=min)&&(!max||(+i.precio>0&&+i.precio<=max))&&extras.every(k=>e.some(x=>x.startsWith(k)||words(features[k]).some(w=>has(x,w))))
+  }
+  return {labels,match}
+ }
+ return parse
+}
+
+  var query = null, field, info, send;
+  if (!MARINE && caja) {
+    var parseRequest = searchHouse();
+    var ui = ({ca:['Què busca?','Pis a Arenys de Mar amb 3 habitacions i terrassa','Cercar','Criteris aplicats','No hem identificat cap criteri. Provi els filtres.','Consultar amb Top House','Busco un immoble de '],
+      es:['¿Qué busca?','Piso en Arenys de Mar con 3 habitaciones y terraza','Buscar','Criterios aplicados','No reconocemos ningún criterio. Pruebe los filtros.','Consultar con Top House','Busco un inmueble en '],
+      en:['What are you looking for?','Flat in Arenys de Mar with 3 bedrooms and terrace','Search','Applied criteria','No criteria recognised. Try the filters.','Ask Top House','I am looking for a property for ']})[IDIOMA];
+    if(ui){
+      var form=document.createElement('form');
+      form.style.cssText='display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 24px';
+      var title=document.createElement('label');
+      title.textContent=ui[0]; title.style.cssText='font-size:1.55rem;font-family:Fraunces,serif;width:100%';
+      field=document.createElement('input');field.type='search';field.maxLength=280;field.placeholder=ui[1];field.id='th-busca-'+OPER;title.htmlFor=field.id;
+      field.style.cssText='flex:1 1 270px;min-width:0;width:100%;padding:14px 16px;border-radius:8px;font:inherit;background:var(--panel);color:inherit;border:1px solid var(--line-strong)';
+      var button=document.createElement('button');button.type='submit';button.className='btn btn--solid';button.textContent=ui[2];
+      info=document.createElement('p');info.setAttribute('role','status');info.style.cssText='width:100%;font-size:0.94rem';
+      send=document.createElement('a');send.hidden=true;send.target='_blank';send.rel='noopener noreferrer';send.style.textDecoration='underline';send.textContent=ui[5];
+      form.append(title,field,button,info,send); caja.before(form);
+      form.addEventListener('submit',function(ev){
+        ev.preventDefault();var text=field.value.trim();
+        query=text?parseRequest(text,TODOS):null;
+        if(query && query.labels.length) MANDOS.forEach(function(m){m.value=''});
+        info.textContent=query?(query.labels.length?ui[3]+' · '+query.labels.join(' · '):ui[4]):'';
+        send.hidden=!text;
+        if(text)send.href='https://wa.me/34605273150?text='+encodeURIComponent(ui[6]+(OPER==='venta'?['venda','venta','sale']:['lloguer','alquiler','rent'])[['ca','es','en'].indexOf(IDIOMA)]+' · '+text);
+        if(query&&!query.labels.length)query=null;
+        pintar();
+      });
+      field.addEventListener('input',function(){if(!field.value){clearSmart();pintar()}});
+    }
+  }
+  function clearSmart(){query=null;if(field){field.value='';info.textContent='';send.hidden=true;send.removeAttribute('href')}}
+
   function hayFiltro() {
+    if(query)return true;
     return MANDOS.some(function (m) { return m.value !== ''; });
   }
 
@@ -451,6 +531,7 @@
          busca, y seria absurdo esconderle su inmueble porque arrastraba
          puesto un filtro de poblacion de antes. */
       if (r) return llana(i.ref).indexOf(r) !== -1;
+      if (query && !query.match(i)) return false;
       if (t && i.tipo !== t) return false;
       if (p && i.poblacio !== p) return false;
       if (h && !(i.hab >= h)) return false;
@@ -568,11 +649,13 @@
   MANDOS.forEach(function (m) {
     /* En la referencia se filtra mientras se escribe; en los desplegables,
        al elegir. 'input' vale para los dos, pero 'change' no cubre teclear. */
+    if(m===fRef)m.addEventListener('input',function(){if(fRef.value)clearSmart()});
     m.addEventListener('input', pintar);
     m.addEventListener('change', pintar);
   });
   Array.prototype.forEach.call(limpiar, function (b) {
     b.addEventListener('click', function () {
+      clearSmart();
       MANDOS.forEach(function (m) { m.value = ''; });
       pintar();
       /* Con los filtros plegados, la referencia esta escondida y no puede
