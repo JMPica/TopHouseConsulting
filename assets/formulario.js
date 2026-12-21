@@ -20,6 +20,54 @@
   var err = document.querySelector('#form-err');
   var T = window.T || function (s) { return s; };
 
+  // Campanyes de l'estudi social. La resta de visites manté el formulari original.
+  var qp = new URLSearchParams(location.search);
+  var code = qp.get('utm_campaign') || '';
+  var kind = qp.get('th');
+  var capture = /^TH-[A-Z0-9]{5,12}$/.test(code) && ((kind === 'comprar' && form.dataset.origen === 'contacto') || (kind === 'vendre' && form.dataset.origen === 'valoracion'));
+  var campaignMessage = function () { return ''; };
+  if (capture) {
+    var purpose = form.querySelector('#f-que');
+    var place = form.querySelector('#f-zona');
+    var target = form.querySelector('#f-msg').parentNode;
+    var contact = kind === 'comprar' ? 'Comprar' : 'Vendre';
+    var extra = [];
+    purpose.value = contact;
+    if (!place.value) place.value = (qp.get('zona') || '').replace(/[^a-zA-ZÀ-ÿ· '’-]/g, '').slice(0, 55);
+    var placeLabel = form.querySelector('label[for="f-zona"]');
+    var previous = placeLabel.textContent;
+    var add = function (label, type, placeholder, max) {
+      var box = document.createElement('div'), txt = document.createElement('label');
+      var field = document.createElement('input');
+      box.className = 'field';
+      field.type = type; field.id = 'th-camp-' + extra.length;
+      field.placeholder = placeholder;
+      if (type === 'number') { field.min = '0'; field.max = String(max); field.step = '1'; }
+      else field.maxLength = 70;
+      txt.htmlFor = field.id; txt.textContent = label;
+      box.appendChild(txt); box.appendChild(field); target.parentNode.insertBefore(box, target);
+      extra.push({box:box, label:label, field:field});
+    };
+    add('Tipus d’immoble', 'text', 'Pis, casa, àtic…');
+    if (kind === 'vendre') add('Superfície (m²)', 'number', 'Metres aproximats', 1000000);
+    add(kind === 'comprar' ? 'Habitacions mínimes' : 'Habitacions', 'number','Nombre', 100);
+    add(kind === 'comprar' ? 'Pressupost màxim (€)' : 'Preu orientatiu (€)', 'number','Si ja el sap',1000000000);
+    add('Termini previst','text','Per exemple, en tres mesos');
+    function adjust() {
+      placeLabel.textContent = purpose.value === 'Comprar' ? 'On vol comprar' : previous;
+      extra.forEach(function (item) { item.box.hidden = purpose.value !== contact; item.box.style.display = item.box.hidden ? 'none' : ''; });
+    }
+    adjust(); purpose.addEventListener('change',adjust);
+    campaignMessage = function () {
+      var lines = ['Campanya ' + code], source = qp.get('utm_source');
+      if (['instagram','facebook','tiktok','linkedin','youtube'].indexOf(source) >= 0) lines.push('Canal · ' + source);
+      if (purpose.value === contact) extra.forEach(function (item) {
+        if (item.field.value.trim() && item.field.validity.valid) lines.push(item.label + ' · ' + item.field.value.trim());
+      });
+      return lines.join('\n');
+    };
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = new FormData(form);
@@ -44,6 +92,10 @@
     var necesita = String(d.get('necesita') || '').trim();
     var zona = String(d.get('zona') || '').trim();
     var msg = String(d.get('mensaje') || '').trim();
+    if (capture) {
+      if (purpose.value === contact && extra.some(function (item) {return !item.field.reportValidity();})) return;
+      msg = campaignMessage() + (msg ? '\n' + msg : '');
+    }
     var lineas = [T('Hola, soy ') + nombre + '.', T('Teléfono: ') + tel];
     if (necesita) lineas.push(T('Qué necesito: ') + necesita);
     if (zona) lineas.push(T('Tramo: ') + zona);
