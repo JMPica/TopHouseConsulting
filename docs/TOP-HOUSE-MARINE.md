@@ -158,7 +158,7 @@ Velero de crucero en muy buen estado...
 - Ficha de barco: los nombres de los datos (Eslora, Año, Horas...) se
   escriben en castellano en Mobilia y salen traducidos ($NOM_DATO en
   immoble.php). No ensena certificado energetico.
-- Sin decidir: la opcion "Alquilar" del formulario, que ningun texto explica.
+- La opcion "Alquilar" se quito del formulario: ningun texto explicaba ese servicio (29/12/2026).
 
 ### De donde salen los datos legales (comprobado el 29/12/2026)
 
