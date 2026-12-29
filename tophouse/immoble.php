@@ -150,6 +150,16 @@ $volver   = isset($LISTAS[$L][$operacio]) ? $LISTAS[$L][$operacio] : $LISTAS[$L]
    secas apuntaria a /immoble/comprar.html. */
 $volver   = '/' . ($CARPETA !== '' ? $CARPETA . '/' : '') . $volver;
 
+/* EL SELECTOR DE IDIOMA de la barra lleva a ESTE inmueble en el otro
+   idioma. Si el inmueble ya no esta, a la lista en ese idioma. Lo escribe
+   construir.py (funcion selector) y aqui se le da la direccion. */
+$enIdioma = array();
+foreach ($RUTAS as $cod => $rutaIdioma) {
+    $enIdioma[$cod] = $n
+        ? '/' . $rutaIdioma . '/' . rawurlencode($n['ref'])
+        : ($cod === 'ca' ? '/' : '/' . $cod . '/') . $LISTAS[$cod]['venta'];
+}
+
 /* LA PAGINA DE SU PUEBLO. Los pueblos con varios inmuebles tienen lista
    propia (/comprar/arenys-de-mar; la sirve llista.php, y el minimo de 3 y
    la forma de escribir el nombre tienen que ser los mismos que alli). Si

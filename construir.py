@@ -241,6 +241,11 @@ def selector(pagina, idioma):
         carpeta = CARPETA[otro]
         ruta = ('/' + carpeta + '/' if carpeta else '/') + NOMBRES[otro][pagina]
         ruta = ruta.replace('/index.html', '/')
+        # La ficha tiene una direccion por inmueble y solo el php sabe cual.
+        # Con la fija (/es/inmueble.php, sin referencia) cambiar de idioma
+        # en cualquier ficha acababa en un 404.
+        if pagina == 'immoble.php':
+            ruta = "<?php echo h($enIdioma['%s']); ?>" % otro
         etiqueta = {'ca':'CA', 'es':'ES', 'en':'EN'}[otro]
         nombre   = {'ca':'Català', 'es':'Castellano', 'en':'English'}[otro]
         if otro == idioma:

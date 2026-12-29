@@ -15,6 +15,7 @@ ERROR (rompe algo de verdad):
   - una pregunta marcada como FAQ que no esta escrita en la pagina
   - un hreflang que apunta a una pagina que no existe o que no lo devuelve
   - una URL del sitemap que no existe
+  - un enlace a una ficha sin referencia (/es/inmueble.php a secas)
   - una pagina sin title, sin description o sin canonical
 AVISO (empeora, pero no rompe):
   - titulo de mas de 65 caracteres o descripcion de mas de 160
@@ -95,6 +96,12 @@ def main():
                 errores.append(f'{nombre}: hreflang {lang} a una pagina que no existe ({url})')
             elif lang != 'x-default' and ca.group(1) not in open(destino, encoding='utf-8').read():
                 errores.append(f'{nombre}: {url} no le devuelve el hreflang')
+
+    # Las fichas (php) no se enlazan nunca por el nombre del fichero: sin
+    # referencia contestan 404. Paso con el selector de idioma.
+    for f in sorted(glob.glob(os.path.join(RAIZ, '**', '*.php'), recursive=True)) + paginas:
+        for h in re.findall(r'href="(/(?:immoble|es/inmueble|en/property)\.php[^"]*)"', open(f, encoding='utf-8').read()):
+            errores.append(f'{os.path.relpath(f, RAIZ)}: enlace a una ficha sin referencia ({h})')
 
     for k, v in titulos.items():
         if len(v) > 1:
