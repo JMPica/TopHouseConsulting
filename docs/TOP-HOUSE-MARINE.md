@@ -149,7 +149,8 @@ Velero de crucero en muy buen estado...
 
 - Los sabados salian cuatro veces; ahora solo en la segunda banda.
 - El amarre no se "vende": se traspasa, segun el contrato y las normas de
-  cada puerto. En catalan, "amarratge" y no "amarrament".
+  cada puerto. En catalan, la plaza es "amarrador" (asi lo dicen Ports de la
+  Generalitat y el Club Nautic d'Arenys); "amarratge" es el gasto.
 - Nada de lo que dice la pagina es nuevo como servicio. Preguntas anadidas:
   los papeles para vender y el traspaso del amarre.
 - Bloque "¿Busca barco?": deja el formulario en modo comprar
@@ -158,3 +159,14 @@ Velero de crucero en muy buen estado...
   escriben en castellano en Mobilia y salen traducidos ($NOM_DATO en
   immoble.php). No ensena certificado energetico.
 - Sin decidir: la opcion "Alquilar" del formulario, que ningun texto explica.
+
+### De donde salen los datos legales (comprobado el 29/12/2026)
+
+- Traspaso del amarre: Ley 10/2019, art. 104.6 y 105 (BOE-A-2020-443). Se
+  comunica al gestor del puerto, que lo verifica, lo autoriza si procede y
+  tiene un mes de tanteo. La Ley 5/1998 esta DEROGADA: no usarla.
+- Venta de un barco matriculado: Real Decreto 1435/2010, art. 17.3
+  (BOE-A-2010-17038). El vendedor lo comunica en tres meses como maximo. Los
+  de hasta 12 m con marcado CE pueden ir sin matricula (art. 8), por eso el
+  texto dice "Si esta matriculado".
+- Sin leer: el reglamento del Club Nautic d'Arenys (es un PDF).

@@ -111,7 +111,7 @@ window.T = (function () {
         'No hem pogut enviar la seva sol·licitud. Truqui’ns al 605 27 31 50 o escrigui’ns per WhatsApp, i l’atendrem igualment.',
       'Embarcación: ':'Embarcació: ', 'Puerto: ':'Port: ',
       'Barco a motor':'Vaixell a motor', 'Velero':'Veler', 'Semirrígida':'Semirígida',
-      'Amarre':'Amarratge', 'Otro':'Altre',
+      'Amarre':'Amarrador', 'Otro':'Altre',
       'Para comprar':'Per comprar', '¿Qué barco busca?':'Quin vaixell busca?',
       'Díganos qué busca y le llamamos hoy para concretarlo. Sin coste y sin compromiso.':'Digui’ns què busca i li truquem avui per concretar-ho. Sense cost i sense compromís.',
       'Qué busca':'Què busca', 'Dónde lo quiere, si ya lo sabe':'On el vol, si ja ho sap',
