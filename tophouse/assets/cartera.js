@@ -96,7 +96,10 @@
     if (window.AbortController) {
       aborto = new AbortController();
       opciones.signal = aborto.signal;
-      corte = setTimeout(function () { aborto.abort(); }, 4000);
+      /* Si llista.php ya ha puesto las tarjetas no hay rejilla en blanco que
+         evitar, y se puede esperar mas a que lleguen los filtros. */
+      corte = setTimeout(function () { aborto.abort(); },
+        document.querySelector('.cart__grid[data-ssr]') ? 20000 : 4000);
     }
 
     return fetch(window.CARTERA_FEED, opciones)
@@ -151,6 +154,16 @@
   var fMax   = $('.f-max', raiz);
   var limpiar = raiz.querySelectorAll('.f-limpiar');
   if (!grid) return;
+
+  /* EL FEED HA FALLADO, PERO EL SERVIDOR YA HABIA PUESTO LA LISTA. Se deja
+     como esta: pintarla con el fichero local, que esta vacio, borraba todos
+     los inmuebles y decia que no habia ninguno. Los filtros se esconden,
+     porque sin datos no harian nada. */
+  if (!INMUEBLES_OK.length && grid.hasAttribute('data-ssr') && grid.children.length) {
+    var filtros = $('.cart__filtros', raiz);
+    if (filtros) filtros.style.display = 'none';
+    return;
+  }
 
   /* Los seis mandos, en una lista: casi todo lo que se hace con ellos se
      hace con los seis a la vez. */
