@@ -401,7 +401,7 @@
     /* La calificacion energetica es obligatoria en la publicidad de un
        inmueble. Va despues de las caracteristicas y en tono menor: es un
        dato legal, no un argumento de venta. */
-    var energia = texto(i, 'energia');
+    var energia = i.seccion === 'marine' ? '' : texto(i, 'energia');
     if (energia) {
       cuerpo.appendChild(nodo('p', 'inm__energia mono', T('Energía') + ': ' + energia));
     }

@@ -49,9 +49,9 @@ Por que el 2:
 
 | Banda | Momento del plano | Texto |
 |---|---|---|
-| 1 | Amarrado, entre las dos filas de barcos | "Un barco amarrado / tambien cuesta." Sub: "Amarre, seguro y mantenimiento. Cada mes, lo use o no." |
-| 2 | Cruzando la bocana, junto al faro | "Nosotros lo ensenamos. / Usted, ni un sabado." Sub: "Solo sube a bordo quien puede comprarlo." |
-| 3 | Mar abierto, en reposo | "Venda su barco / sin perder un sabado." Sub: "Valoracion gratuita en el amarre. Si no se vende, no paga." Botones: "Valorar mi barco" y "Llamar al 605 27 31 50" |
+| 1 | Amarrado, entre las dos filas de barcos | "Un barco amarrado / tambien cuesta." Sub: "Amarre, seguro y mantenimiento. Todo el año, salga o no salga." |
+| 2 | Cruzando la bocana, junto al faro | "Las visitas, nosotros. / Los sábados, suyos." Sub: "Preguntamos antes. A bordo, solo quien va en serio." |
+| 3 | Mar abierto, en reposo | "Venda su barco / sin hacer de vendedor." Sub: "Valoración gratuita en el puerto. Si no se vende, no paga." Botones: "Valorar mi barco" y "Llamar al 605 27 31 50" |
 
 Las dos primeras, partidas a izquierda y derecha sobre las filas de barcos; el
 carril central (canal y bocana) siempre libre. La tercera, centrada sobre el agua.
@@ -144,3 +144,17 @@ Velero de crucero en muy buen estado...
   tipo, se puede poner en `mobilia-config.php`: `'tipos_marine' => 'Nombre'`.
 - Que vaya o no a los portales se decide en Mobilia, ficha a ficha, como
   siempre.
+
+## Revision de textos (29/12/2026)
+
+- Los sabados salian cuatro veces; ahora solo en la segunda banda.
+- El amarre no se "vende": se traspasa, segun el contrato y las normas de
+  cada puerto. En catalan, "amarratge" y no "amarrament".
+- Nada de lo que dice la pagina es nuevo como servicio. Preguntas anadidas:
+  los papeles para vender y el traspaso del amarre.
+- Bloque "¿Busca barco?": deja el formulario en modo comprar
+  (`data-modo="comprar"`; los textos los cambia assets/nautica.js).
+- Ficha de barco: los nombres de los datos (Eslora, Año, Horas...) se
+  escriben en castellano en Mobilia y salen traducidos ($NOM_DATO en
+  immoble.php). No ensena certificado energetico.
+- Sin decidir: la opcion "Alquilar" del formulario, que ningun texto explica.

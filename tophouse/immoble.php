@@ -351,6 +351,28 @@ $desc   = $n ? textoLlano(porIdioma($n, 'descripcio', $L)) : '';
 /* En un barco, las lineas "Eslora: 9,5 m" del principio son sus datos y se
    ensenan como tales: se quitan del texto para no repetirlas. */
 $datosBarco = ($esBarco && isset($n['barco']) && is_array($n['barco'])) ? $n['barco'] : array();
+/* Los nombres de esos datos se escriben en Mobilia en castellano, una sola
+   vez; aqui se dicen en el idioma de la pagina. El que no este en la tabla
+   sale como lo haya escrito la agencia. */
+$NOM_DATO = array(
+    'eslora' => array('Eslora', 'Length'),        'manga' => array('Mànega', 'Beam'),
+    'calado' => array('Calat', 'Draught'),        'año' => array('Any', 'Year'),
+    'motor' => array('Motor', 'Engine'),          'motores' => array('Motors', 'Engines'),
+    'horas' => array('Hores', 'Hours'),           'horas de motor' => array('Hores de motor', 'Engine hours'),
+    'potencia' => array('Potència', 'Power'),     'combustible' => array('Combustible', 'Fuel'),
+    'puerto' => array('Port', 'Marina'),          'amarre' => array('Amarratge', 'Berth'),
+    'camarotes' => array('Cabines', 'Cabins'),    'cabinas' => array('Cabines', 'Cabins'),
+    'literas' => array('Lliteres', 'Berths'),     'plazas' => array('Places', 'Capacity'),
+    'astillero' => array('Drassana', 'Builder'),  'marca' => array('Marca', 'Make'),
+    'modelo' => array('Model', 'Model'),          'bandera' => array('Bandera', 'Flag'),
+    'material' => array('Material', 'Material'),  'tipo' => array('Tipus', 'Type'),
+);
+if ($L !== 'es') {
+    foreach ($datosBarco as $k => $par) {
+        $cl = function_exists('mb_strtolower') ? mb_strtolower($par[0], 'UTF-8') : strtolower($par[0]);
+        if (isset($NOM_DATO[$cl])) { $datosBarco[$k][0] = $NOM_DATO[$cl][$L === 'ca' ? 0 : 1]; }
+    }
+}
 if ($esBarco) {
     $desc = trim(preg_replace('/^[\p{L}][\p{L} .\/()º]{1,24}:[ \t]*[^:\n]{1,60}$/mu', '', $desc));
 }
@@ -548,7 +570,11 @@ if ($n) {
   </div>
   <div class="nav__actions">
     <a class="btn btn--ghost nav__tel" href="tel:+34605273150">605 27 31 50</a>
+    <?php if ($esBarco) { ?>
+    <a class="btn btn--solid" href="<?php echo h($volver); ?>#contacto">Valorar mi barco</a>
+    <?php } else { ?>
     <a class="btn btn--solid" href="valoracion.html#form">Pedir mi valoración</a>
+    <?php } ?>
   </div>
 </nav>
 
@@ -615,7 +641,7 @@ if ($n) {
         <?php if ($n['banys']) { ?><li><span>Baños</span> <b><?php echo (int) $n['banys']; ?></b></li><?php } ?>
         <?php } ?>
         <li><span>Referencia</span> <b><?php echo h($n['ref']); ?></b></li>
-        <?php $en = porIdioma($n, 'energia', $L); if ($en !== '') { ?>
+        <?php $en = $esBarco ? '' : porIdioma($n, 'energia', $L); if ($en !== '') { ?>
         <li><span>Calificación energética</span> <b><?php echo h($en); ?></b></li>
         <?php } ?>
       </ul>

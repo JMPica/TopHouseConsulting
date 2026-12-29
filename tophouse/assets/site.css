@@ -1971,7 +1971,8 @@ body.paused *,body.paused *::before,body.paused *::after{
   border-radius:22px;box-shadow:var(--lift);
 }
 .mar__foto figcaption{margin-top:.8rem;color:var(--text-secondary);font-size:.78rem}
-.mar__puente .kicker{text-align:center}
+.mar__busca .kicker,.mar__puente .kicker{text-align:center}
+.mar__busca .lede,.mar__puente .lede{margin-left:auto;margin-right:auto}
 /* Seis servicios: dos filas de tres, sin huecos. */
 @media (min-width:900px){
   .mar__svc .svc__list{grid-template-columns:repeat(3,1fr)}

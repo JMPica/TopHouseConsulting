@@ -276,10 +276,10 @@ AGENCIA_ID = DOMINIO + '/#agencia'
 WEB_ID = DOMINIO + '/#web'
 INICIO = {'ca': 'Inici', 'es': 'Inicio', 'en': 'Home'}
 # Las paginas que son un servicio que se contrata.
-SERVICIOS = {'vender.html', 'valoracion.html', 'gestion-alquileres.html'}
+SERVICIOS = {'vender.html', 'valoracion.html', 'gestion-alquileres.html', 'nautica.html'}
 # Las preguntas solo se marcan en una pagina por pregunta: en la portada
 # se repiten las de vender, y marcarlas dos veces no aporta nada.
-CON_FAQ = {'vender.html', 'valoracion.html'}
+CON_FAQ = {'vender.html', 'valoracion.html', 'nautica.html'}
 NO_INDEXABLES = {'gracias.html'}
 
 
@@ -295,6 +295,10 @@ def datos_estructurados(pagina, idioma, t, desc_agencia):
     desc = html.unescape(m.group(1)) if m else ''
     h1 = re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S)
     nombre_h1 = _texto(h1.group(1)) if h1 else titulo
+    if pagina == 'nautica.html':
+        # Su h1 es la frase del video, escrita dos veces (una para lectores
+        # de pantalla). Para Google, el servicio se llama como dice el titulo.
+        nombre_h1 = html.unescape(titulo).split(' · ')[0]
 
     agencia = {
         '@type': 'RealEstateAgent',
