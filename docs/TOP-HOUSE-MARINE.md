@@ -170,3 +170,5 @@ Velero de crucero en muy buen estado...
   de hasta 12 m con marcado CE pueden ir sin matricula (art. 8), por eso el
   texto dice "Si esta matriculado".
 - Sin leer: el reglamento del Club Nautic d'Arenys (es un PDF).
+- Los tramites en Capitania Maritima NO entran en el encargo (confirmado el
+  29/12/2026). Ningun texto debe prometerlos.
