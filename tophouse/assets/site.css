@@ -1971,6 +1971,16 @@ body.paused *,body.paused *::before,body.paused *::after{
   border-radius:22px;box-shadow:var(--lift);
 }
 .mar__foto figcaption{margin-top:.8rem;color:var(--text-secondary);font-size:.78rem}
+/* El tope de 15vw de la primera banda es por la puerta de la portada. En
+   Marine el carril central es agua: la frase cabe entera en una linea. */
+@media (min-width:1101px){
+  body.mar .band[data-a="0"] .half--l{max-width:none;white-space:nowrap}
+}
+/* Los seis recuadros son los pasos del encargo, en orden. */
+.mar__svc .svc__list{counter-reset:paso}
+.mar__svc .svc__item{counter-increment:paso}
+.mar__svc .svc__item h3::before{content:counter(paso);display:block;margin-bottom:.55rem;
+  font-family:var(--mono);font-size:.78rem;font-weight:400;color:var(--accent)}
 .mar__busca .kicker,.mar__puente .kicker{text-align:center}
 .mar__busca .lede,.mar__puente .lede{margin-left:auto;margin-right:auto}
 /* Seis servicios: dos filas de tres, sin huecos. */

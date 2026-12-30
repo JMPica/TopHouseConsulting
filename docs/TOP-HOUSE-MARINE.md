@@ -49,9 +49,9 @@ Por que el 2:
 
 | Banda | Momento del plano | Texto |
 |---|---|---|
-| 1 | Amarrado, entre las dos filas de barcos | "Un barco amarrado / tambien cuesta." Sub: "Amarre, seguro y mantenimiento. Todo el año, salga o no salga." |
-| 2 | Cruzando la bocana, junto al faro | "Las visitas, nosotros. / Los sábados, suyos." Sub: "Preguntamos antes. A bordo, solo quien va en serio." |
-| 3 | Mar abierto, en reposo | "Venda su barco / sin hacer de vendedor." Sub: "Valoración gratuita en el puerto. Si no se vende, no paga." Botones: "Valorar mi barco" y "Llamar al 605 27 31 50" |
+| 1 | Amarrado, entre las dos filas de barcos | "¿Cuándo salió / por última vez?" Sub: "El amarre y el seguro se pagan igual." |
+| 2 | Cruzando la bocana, junto al faro | "Vendemos casas / en el Maresme." Sub: "Un barco pide lo mismo: un buen precio, buenas fotos y alguien que lo enseñe." |
+| 3 | Mar abierto, en reposo | "Vendemos también / su barco." Sub: "Valoración gratuita en el puerto. Si no se vende, no paga." Botones: "Valorar mi barco" y "Llamar al 605 27 31 50" |
 
 Las dos primeras, partidas a izquierda y derecha sobre las filas de barcos; el
 carril central (canal y bocana) siempre libre. La tercera, centrada sobre el agua.
@@ -172,3 +172,14 @@ Velero de crucero en muy buen estado...
 - Sin leer: el reglamento del Club Nautic d'Arenys (es un PDF).
 - Los tramites en Capitania Maritima NO entran en el encargo (confirmado el
   29/12/2026). Ningun texto debe prometerlos.
+
+## Segunda revision de textos, con la Sala de Genios (30/12/2026)
+
+- La duda del propietario es "por que una inmobiliaria". Se contesta de
+  frente en el video, en los pasos y en la primera pregunta.
+- En El Masnou hay brokers especializados: la pagina no presume de experto en
+  barcos. Lo propio es la oficina en Arenys y mas de diez años de casas.
+- Los seis recuadros son los pasos del encargo, numerados y en orden.
+- Fuera lo que no se puede demostrar: comparar con ventas reales de barcos y
+  "lo que nos preguntan siempre".
+- Falta: el porcentaje que se cobra, y barcos vendidos si los hay.
